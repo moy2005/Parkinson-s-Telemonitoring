@@ -20,7 +20,7 @@ FEATURES = [
         "name": "age",
         "label": "Edad",
         "type": "integer",
-        "unit": "anos",
+        "unit": "años",
         "description": "Edad de la persona al iniciar el estudio.",
         "min": 36,
         "max": 85,
@@ -31,7 +31,7 @@ FEATURES = [
         "name": "sex",
         "label": "Sexo",
         "type": "choice",
-        "unit": "codificacion original",
+        "unit": "codificación original",
         "description": "Sexo registrado en el conjunto de datos.",
         "options": [("0", "Hombre"), ("1", "Mujer")],
         "default": "0",
@@ -40,8 +40,8 @@ FEATURES = [
         "name": "test_time",
         "label": "Tiempo de seguimiento",
         "type": "number",
-        "unit": "dias",
-        "description": "Dias transcurridos desde el ingreso al estudio; puede incluir mediciones basales negativas.",
+        "unit": "días",
+        "description": "Días transcurridos desde el ingreso al estudio; puede incluir mediciones basales negativas.",
         "min": -4.2625,
         "max": 215.49,
         "step": 0.0001,
@@ -52,7 +52,7 @@ FEATURES = [
         "label": "Jitter relativo",
         "type": "number",
         "unit": "% (valor original)",
-        "description": "Variacion relativa de la frecuencia fundamental de la voz.",
+        "description": "Variación relativa de la frecuencia fundamental de la voz.",
         "min": 0.00083,
         "max": 0.09999,
         "step": 0.00001,
@@ -63,7 +63,7 @@ FEATURES = [
         "label": "Jitter absoluto",
         "type": "number",
         "unit": "segundos",
-        "description": "Variacion absoluta entre periodos consecutivos de la voz.",
+        "description": "Variación absoluta entre periodos consecutivos de la voz.",
         "min": 0.00000225,
         "max": 0.00044559,
         "step": 0.00000001,
@@ -74,7 +74,7 @@ FEATURES = [
         "label": "DFA",
         "type": "number",
         "unit": "adimensional",
-        "description": "Exponente de fluctuacion sin tendencia de la senal de voz.",
+        "description": "Exponente de fluctuación sin tendencia de la señal de voz.",
         "min": 0.51404,
         "max": 0.8656,
         "step": 0.00001,
@@ -90,7 +90,7 @@ app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"))
 
 if not MODEL_PATH.is_file():
-    raise FileNotFoundError(f"No se encontro el pipeline en {MODEL_PATH}")
+    raise FileNotFoundError(f"No se encontró el pipeline en {MODEL_PATH}")
 
 with warnings.catch_warnings():
     warnings.simplefilter("ignore", InconsistentVersionWarning)
@@ -111,7 +111,7 @@ if (
         sklearn.__version__,
     )
 
-app.logger.info("Pipeline de prediccion cargado desde %s", MODEL_PATH.name)
+app.logger.info("Pipeline de predicción cargado desde %s", MODEL_PATH.name)
 
 
 def validate_feature(feature, raw_value):
@@ -126,19 +126,19 @@ def validate_feature(feature, raw_value):
     if feature["type"] == "choice":
         allowed = {value for value, _ in feature["options"]}
         if raw_text not in allowed:
-            raise ValueError(f"Selecciona una opcion valida para {label.lower()}.")
+            raise ValueError(f"Selecciona una opción válida para {label.lower()}.")
         return int(raw_text)
 
     try:
         value = float(raw_text)
     except (TypeError, ValueError) as exc:
-        raise ValueError(f"{label} debe ser un numero.") from exc
+        raise ValueError(f"{label} debe ser un número.") from exc
 
     if not math.isfinite(value):
-        raise ValueError(f"{label} debe ser un numero finito.")
+        raise ValueError(f"{label} debe ser un número finito.")
 
     if feature["type"] == "integer" and not value.is_integer():
-        raise ValueError(f"{label} debe ser un numero entero.")
+        raise ValueError(f"{label} debe ser un número entero.")
 
     if value < feature["min"] or value > feature["max"]:
         raise ValueError(
@@ -167,7 +167,7 @@ def predict_motor_updrs(values):
     prediction = float(model.predict(input_frame)[0])
 
     if not math.isfinite(prediction):
-        raise ValueError("El modelo genero un resultado no finito.")
+        raise ValueError("El modelo generó un resultado no finito.")
 
     return prediction
 
@@ -195,8 +195,8 @@ def home():
                 }
                 form_values.update(values)
             except Exception:
-                app.logger.exception("No fue posible generar la prediccion")
-                general_error = "No fue posible calcular la prediccion. Intenta nuevamente."
+                app.logger.exception("No fue posible generar la predicción")
+                general_error = "No fue posible calcular la predicción. Intenta nuevamente."
                 status_code = 500
 
     return (
@@ -216,7 +216,7 @@ def home():
 def api_predict():
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
-        return jsonify({"ok": False, "error": "Envia un objeto JSON valido."}), 400
+        return jsonify({"ok": False, "error": "Envía un objeto JSON válido."}), 400
 
     values, errors = get_validated_values(payload)
     if errors:
@@ -225,8 +225,8 @@ def api_predict():
     try:
         predicted_score = predict_motor_updrs(values)
     except Exception:
-        app.logger.exception("No fue posible generar la prediccion de la API")
-        return jsonify({"ok": False, "error": "No fue posible calcular la prediccion."}), 500
+        app.logger.exception("No fue posible generar la predicción de la API")
+        return jsonify({"ok": False, "error": "No fue posible calcular la predicción."}), 500
 
     return jsonify(
         {

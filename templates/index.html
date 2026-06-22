@@ -3,53 +3,38 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Estimador academico de la puntuacion motora UPDRS mediante mediciones de voz.">
-    <title>Estimador motor UPDRS</title>
+    <meta
+      name="description"
+      content="Modelo para estimar la puntuación motora UPDRS mediante datos de seguimiento y mediciones de voz."
+    >
+    <title>Predicción motora UPDRS</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="{{ url_for('home') }}" aria-label="Ir al inicio">
-        <span class="brand-mark" aria-hidden="true">UP</span>
-        <span>Motor UPDRS Lab</span>
-      </a>
-      <span class="model-status"><i aria-hidden="true"></i> Modelo disponible</span>
-    </header>
-
-    <main>
-      <section class="hero" aria-labelledby="page-title">
-        <div class="hero-copy">
-          <p class="eyebrow">Parkinson's Telemonitoring Dataset</p>
-          <h1 id="page-title">Estimación de la puntuación motora UPDRS</h1>
-          <p class="intro">
-            Ingresa seis valores originales de una medición de voz. El modelo Extra Trees
-            estima la puntuación <strong>motor_UPDRS</strong> en puntos.
-          </p>
-        </div>
-        <div class="model-facts" aria-label="Resumen del modelo">
-          <div><strong>0.9899</strong><span>R² medio</span></div>
-          <div><strong>0.3215</strong><span>MAE medio</span></div>
-          <div><strong>7</strong><span>particiones</span></div>
-        </div>
-      </section>
+    <main class="page-shell">
+      <header class="page-header">
+        <h1>Predicción de la puntuación motora UPDRS</h1>
+        <p>
+          El propósito del modelo es estimar la puntuación <strong>motor_UPDRS</strong>
+          a partir de la edad, el sexo, el tiempo de seguimiento y mediciones de voz.
+        </p>
+        <p class="instructions">
+          Completa todos los campos con valores en sus unidades originales y presiona
+          “Realizar predicción”.
+        </p>
+      </header>
 
       <section class="workspace">
-        <form class="predictor-card" method="post" novalidate>
-          <div class="section-heading">
-            <div>
-              <p class="step-label">01 / Datos de entrada</p>
-              <h2>Medición del paciente</h2>
-            </div>
-            <p>Todos los campos son obligatorios.</p>
-          </div>
+        <form class="form-card" method="post" novalidate>
+          <h2>Datos de entrada</h2>
 
           {% if general_error %}
-            <div class="alert alert-general" role="alert">{{ general_error }}</div>
+            <div class="alert" role="alert">{{ general_error }}</div>
           {% endif %}
 
           {% if errors %}
             <div class="alert" role="alert">
-              Revisa los campos marcados antes de volver a calcular.
+              Revisa los campos marcados antes de realizar la predicción.
             </div>
           {% endif %}
 
@@ -69,7 +54,10 @@
                     {% if errors.get(feature.name) %}aria-invalid="true" aria-describedby="{{ feature.name }}-help {{ feature.name }}-error"{% else %}aria-describedby="{{ feature.name }}-help"{% endif %}
                   >
                     {% for option_value, option_label in feature.options %}
-                      <option value="{{ option_value }}" {% if form_values[feature.name]|string == option_value %}selected{% endif %}>
+                      <option
+                        value="{{ option_value }}"
+                        {% if form_values[feature.name]|string == option_value %}selected{% endif %}
+                      >
                         {{ option_label }}
                       </option>
                     {% endfor %}
@@ -89,63 +77,36 @@
                   >
                 {% endif %}
 
-                <p class="field-help" id="{{ feature.name }}-help">{{ feature.description }}</p>
+                <p class="field-help" id="{{ feature.name }}-help">
+                  {{ feature.description }}
+                </p>
+
                 {% if errors.get(feature.name) %}
-                  <p class="field-error" id="{{ feature.name }}-error">{{ errors[feature.name] }}</p>
+                  <p class="field-error" id="{{ feature.name }}-error">
+                    {{ errors[feature.name] }}
+                  </p>
                 {% endif %}
               </div>
             {% endfor %}
           </div>
 
-          <button class="primary-action" type="submit">
-            <span>Calcular puntuación</span>
-            <span aria-hidden="true">→</span>
-          </button>
+          <button class="primary-action" type="submit">Realizar predicción</button>
         </form>
 
         <aside class="result-card" aria-live="polite">
-          <p class="step-label">02 / Resultado</p>
-          {% if prediction %}
-            <div class="result-ready">
-              <span class="result-caption">Puntuación estimada</span>
-              <strong>{{ prediction.formatted }}</strong>
-              <span class="result-unit">puntos UPDRS motor</span>
-              <p>
-                Predicción generada por el pipeline final Extra Trees con selección
-                automática de características e imputación por mediana.
-              </p>
-            </div>
-          {% else %}
-            <div class="result-empty">
-              <span class="empty-icon" aria-hidden="true">∿</span>
-              <h2>Aquí aparecerá la estimación</h2>
-              <p>Completa la medición y presiona “Calcular puntuación”.</p>
-            </div>
-          {% endif %}
+          <h2>Resultado</h2>
 
-          <div class="notice">
-            <strong>Uso académico</strong>
-            <p>Esta estimación no sustituye una evaluación ni un diagnóstico médico.</p>
-          </div>
+          {% if prediction %}
+            <p class="result-label">Puntuación estimada</p>
+            <strong class="result-value">{{ prediction.formatted }}</strong>
+            <p class="result-unit">puntos UPDRS motor</p>
+          {% else %}
+            <p class="result-placeholder">
+              La puntuación estimada aparecerá aquí después de enviar el formulario.
+            </p>
+          {% endif %}
         </aside>
       </section>
-
-      <section class="method" aria-labelledby="method-title">
-        <div>
-          <p class="step-label">Acerca del sistema</p>
-          <h2 id="method-title">Del dato original a una predicción interpretable</h2>
-        </div>
-        <p>
-          La aplicación valida los rangos observados en el dataset y envía los seis valores
-          originales al pipeline guardado. Internamente se seleccionan las columnas, se imputan
-          posibles faltantes y se ejecutan 500 árboles extremadamente aleatorizados.
-        </p>
-      </section>
     </main>
-
-    <footer>
-      <span>Proyecto Mes 2 · Extracción de conocimiento en bases de datos</span>
-      <span>Objetivo: motor_UPDRS</span>
-    </footer>
   </body>
 </html>
